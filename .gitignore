@@ -1,0 +1,15 @@
+.vscode/settings.json
+obj/
+build/
+out/
+*.pcm
+Debug*
+Release*
+a.out
+*-test
+massif.out.*
+.gdb_history
+script/*.sf2*
+*.mcuvproj
+__pycache__
+doc/todo.txt
