@@ -27,19 +27,27 @@ void Toggle_AO2(void){
     GPIO_WriteBit(GPIOC, GPIO_Pin_4, state);
 }
 
-int up_resistor(){
+int up_resistor(u16 vol){
     int ret = 0;
     uint8_t ao1 = GPIO_ReadOutputDataBit(GPIOC, GPIO_Pin_3);
     uint8_t ao2 = GPIO_ReadOutputDataBit(GPIOC, GPIO_Pin_4);
     if(ao1) ret += 10000;
     if(ao2) ret += 1000;
     ret += 100;
+    if(vol < 1600){ //自动切换分压电阻
+        if(ao1){
+            GPIO_WriteBit(GPIOC, GPIO_Pin_3, Bit_RESET);
+        }else if(ao2){
+            GPIO_WriteBit(GPIOC, GPIO_Pin_4, Bit_RESET);
+        }
+    }
     return ret;
 }
 
 double voltage_to_resistance(u16 vol){
     double voltage = vol * 3.3/4096;
-    return up_resistor()*voltage/(3.3-voltage);
+    double ret = up_resistor(vol)*voltage/(3.3-voltage);
+    return ret;
 }
 
 
