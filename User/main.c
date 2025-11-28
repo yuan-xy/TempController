@@ -12,10 +12,8 @@
 #include "encoder.h"
 #include "voltage_divider.h"
 #include "pwm.h"
+#include "pid.h"
 
-
-int set_temp = 45;
-int cur_temp = 0;
 
 
 
@@ -113,14 +111,12 @@ int main(void)
 
     while(1)
     {
-        u16 ADC_val = Get_ADC_Val( ADC_Channel_7 );
-        double res = voltage_to_resistance(ADC_val);
-        cur_temp = resistance_to_temperature(res);
-        printf("ADC_val, res, cur_temp: %d, %d, %d\n", ADC_val, (int)res, cur_temp);
-        if(cur_temp < 0) printf("Warning: cur_temp is negtive %d\n", cur_temp);
+        measure_cur_temp(true);
+
         if(encoder_flag == 1) set_temp -= 10;
         if(encoder_flag == -1) set_temp += 10;
         encoder_flag = 0;
+
         if(OLED_I2C_CheckExists()){
             OLED_init();
             // OLED_display(1);
@@ -131,14 +127,7 @@ int main(void)
         printf("ao1 ao2: %d, %d\n", ao1, ao2);
         printf("OUT: %d\n", Output_Status());
 
-        for(int i=0; i<1000*500; i++){
-            if(set_temp > cur_temp){
-                Enable_Output();
-            }else{
-                Disable_Output();
-            }
-            Delay_Us(1);
-        }
+        pid_control();
     }
 }
 

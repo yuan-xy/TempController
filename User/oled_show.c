@@ -1,10 +1,9 @@
 #include "oled.h"
 #include "pwd.h"
+#include "pid.h"
 #include "stdbool.h"
 #include "string.h"
 
-extern int set_temp;
-extern int cur_temp;
 
 uint8_t get_volume15(){// volume range (0..15)
     return 10;
