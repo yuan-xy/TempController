@@ -1,5 +1,6 @@
 #include "encoder.h"
-#include "voltage_divider.h"
+// #include "voltage_divider.h"
+#include "pwd.h"
 
 
 void EXTI0_INT_INIT(void)
@@ -81,7 +82,7 @@ void EXTI7_0_IRQHandler(void)
     if(EXTI_GetITStatus(EXTI_Line5) != RESET)
     {
         printf("Key pressed.\r\n");
-        Toggle_AO1();
+        Toggle_Output();
         EXTI_ClearITPendingBit(EXTI_Line5);  // 清除中断标志
     }
 }

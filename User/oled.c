@@ -7,6 +7,60 @@
 
 #define DLY_ms Delay_Ms
 
+
+// 检测I2C OLED是否存在（返回1=存在，0=不存在）
+uint8_t OLED_I2C_CheckExists(void) {
+    uint8_t ack_flag = 0;  // 应答标志（1=收到ACK，0=未收到）
+
+    // 1. 等待I2C总线空闲
+    uint32_t timeout1 = 100000;
+    while (timeout1--) {
+      if(I2C_GetFlagStatus(I2C1, I2C_FLAG_BUSY) == RESET) break;
+      if(timeout1 < 10) return 0;
+    }
+
+    // 2. 发送起始信号
+    I2C_GenerateSTART(I2C1, ENABLE);
+    uint32_t timeout2 = 100000;
+    while (timeout2--) {
+      if(I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_MODE_SELECT)) break;
+      if(timeout2 < 10) return 0;
+    }
+
+    // 3. 发送OLED的I2C地址（7位地址 + 写方向位0，实际发送：OLED_I2C_ADDR << 1）
+    I2C_Send7bitAddress(I2C1, OLED_ADDR << 1, I2C_Direction_Transmitter);
+
+    // 4. 检测是否收到从机应答（超时时间防止死等）
+    uint32_t timeout = 100000;  // 超时计数（避免总线异常时死循环）
+    while (timeout--) {
+        // 检查两个关键事件：
+        // - 收到应答：I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED（地址发送成功+ACK）
+        // - 未收到应答：I2C_EVENT_MASTER_ADDRESS_ACKFAIL（地址发送失败+NACK）
+        if (I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED)) {
+            ack_flag = 1;  // 收到ACK，OLED存在
+            break;
+        }
+        // if (I2C_GetFlagStatus(I2C1, I2C_FLAG_AF) != RESET) {
+        //     ack_flag = 0;  // 未收到ACK，OLED不存在
+        //     I2C_ClearFlag(I2C1, I2C_FLAG_AF);  // 清除地址错误标志
+        //     break;
+        // }
+        if(timeout2 < 10){
+            ack_flag = 0;
+            break;
+        }
+    }
+
+    // 5. 发送停止信号，释放总线（无论是否收到应答，必须发送停止信号）
+    I2C_GenerateSTOP(I2C1, ENABLE);
+    // Delay_Us(1);
+    while (I2C_GetFlagStatus(I2C1, I2C_FLAG_STOPF) != RESET);  // 等待停止信号发送完成
+    I2C_ClearFlag(I2C1, I2C_FLAG_STOPF);  // 清除停止标志
+
+    return ack_flag;  // 返回检测结果
+}
+
+
 // ===================================================================================
 // Screen Buffer
 // ===================================================================================

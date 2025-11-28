@@ -18,23 +18,23 @@
 		"linkedFolders": [
 			{
 				"name": "Core",
-				"location": "./SRC/Core"
+				"location": "../TempController/SRC/Core"
 			},
 			{
 				"name": "Debug",
-				"location": "./SRC/Debug"
+				"location": "../TempController/SRC/Debug"
 			},
 			{
 				"name": "Ld",
-				"location": "./SRC/Ld"
+				"location": "../TempController/SRC/Ld"
 			},
 			{
 				"name": "Peripheral",
-				"location": "./SRC/Peripheral"
+				"location": "../TempController/SRC/Peripheral"
 			},
 			{
 				"name": "Startup",
-				"location": "./SRC/Startup"
+				"location": "../TempController/SRC/Startup"
 			}
 		],
 		"removedResources": [

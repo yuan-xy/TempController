@@ -1,4 +1,5 @@
 #include "oled.h"
+#include "pwd.h"
 #include "stdbool.h"
 #include "string.h"
 
@@ -84,9 +85,15 @@ void OLED_update(void) {
   OLED_clear();
   OLED_cursor(0, 0); OLED_textsize(OLED_SMOOTH); OLED_print("Set:");
   OLED_cursor(50, 0); OLED_textsize(OLED_SMOOTH); OLED_print_int(set_temp);
-  OLED_drawBitmap(121, 0, 7, 16, BAT_OK);
+  // OLED_drawBitmap(121, 0, 7, 16, BAT_OK);
 
   OLED_cursor(10, 20); OLED_printSegment(cur_temp*100, 5, 1, 2);
+
+  if(Output_Status()){
+    OLED_cursor(100, 2); OLED_print("On");
+  }else{
+    OLED_cursor(94, 2); OLED_print("Off");
+  }
 
   OLED_cursor(0, 56); OLED_textsize(1); OLED_print("Volume:");
   OLED_drawRect(50, 56, 78, 7, 1);

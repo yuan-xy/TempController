@@ -84,7 +84,7 @@ extern "C" {
 #include "i2c.h"                    // choose your I2C library
 // #include "my_main.h"
 
-#define OLED_INIT_I2C     1         // 1: init I2C with OLED_init()；如果是stm32，则cubemx生成的代码会自动初始化I2C，这里设0。
+#define OLED_INIT_I2C     0         // 1: init I2C with OLED_init()；如果是stm32，则cubemx生成的代码会自动初始化I2C，这里设0。
 
 
 // OLED Parameters
@@ -204,6 +204,7 @@ void OLED_printSegment(uint16_t value, uint8_t digits, uint8_t lead, uint8_t dec
 
 void OLED_update(void);
 
+uint8_t OLED_I2C_CheckExists(void);
 
 #ifdef __cplusplus
 };

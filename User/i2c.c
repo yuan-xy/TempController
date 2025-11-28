@@ -51,7 +51,14 @@ void I2C_start(uint8_t addr) {
   I2C_GenerateSTART(I2C1, ENABLE);
   while (!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_MODE_SELECT));
   I2C_Send7bitAddress(I2C1, addr, I2C_Direction_Transmitter);
-  while (!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED));
+  while (!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED)) {
+      if (I2C_GetFlagStatus(I2C1, I2C_FLAG_AF) != RESET) {
+          printf("从机无应答！\r\n");
+          I2C_ClearFlag(I2C1, I2C_FLAG_AF); // 清除应答失败标志
+          // 可尝试重新发送起始信号
+          break;
+      }
+  }
 }
 
 
