@@ -31,9 +31,9 @@ int up_resistor(u16 vol){
     int ret = 0;
     uint8_t ao1 = GPIO_ReadOutputDataBit(GPIOC, GPIO_Pin_3);
     uint8_t ao2 = GPIO_ReadOutputDataBit(GPIOC, GPIO_Pin_4);
-    if(ao1) ret += 10000;
-    if(ao2) ret += 1000;
-    ret += 100;
+    if(ao1) ret += DIV_R3;
+    if(ao2) ret += DIV_R2;
+    ret += DIV_R1;
     if(vol < 1600){ //自动切换分压电阻
         if(ao1){
             GPIO_WriteBit(GPIOC, GPIO_Pin_3, Bit_RESET);
@@ -54,15 +54,11 @@ double voltage_to_resistance(u16 vol){
 #include <math.h>
 int resistance_to_temperature(float resistance)
 {
-    double R0 = 10000.0; // 参考电阻值（10kΩ）
-    double B = 3950.0;    // Beta值
-    double T0 = 298.15;   // 参考温度（25°C，单位为开尔文）
-
     // 计算温度
     double lnRt = log(resistance);
     double lnR0 = log(R0);
-    double T = 1.0 / ((lnRt - lnR0) / B + 1.0 / T0);
-    // 将开尔文温度转换为摄氏温度
+    double T = 1.0 / ((lnRt - lnR0) / BETA + 1.0 / T0);
+    // 将开尔文温度转换为摄氏温度ETA
     T -= 273.15;
     return (int)T;
 }
